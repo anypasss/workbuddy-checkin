@@ -1,0 +1,23 @@
+name: WorkBuddy 每日自动签到
+
+on:
+  schedule:
+    # 每天 00:00 UTC = 北京时间 08:00，脚本内部再把每个账号
+    # 随机错开到 08:00-10:00 之间。
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+jobs:
+  checkin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+      - name: 每日签到
+        env:
+          WORKBUDDY_ACCOUNTS_JSON: ${{ secrets.WORKBUDDY_ACCOUNTS_JSON }}
+        run: python src/workbuddy_checkin.py
